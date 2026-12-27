@@ -1,27 +1,28 @@
-'''
+"""
 1D Kuramoto-Sivashinsky equation with fixed actuators on a periodic domain
-'''
+"""
 
 from functools import partial
 import jax
 import jax.numpy as jnp
 
 def get_actuators(n_agents, L):
-    '''
+    """
     place the actuators evenly across the domain
     Args:
         n_agents: Number of actuators
         L: Domain length
     Returns:
         The actuators positions, shape (n_agents,)
-    '''
+    """
+
     positions = jnp.linspace(0, L, n_agents, endpoint=False)
     # Adding half spacing to move each actuator to the middle of its section
     positions +=  (L / n_agents) / 2 
     return positions
 
 def forcing_fn(xi_fixed, u_intensities, N, L, sigma):
-    '''
+    """
     Compute the total Gaussian forcing of the actuators
     Args:
         xi_fixed: Actuators positions, shape (n_agents,)
@@ -31,18 +32,20 @@ def forcing_fn(xi_fixed, u_intensities, N, L, sigma):
         sigma: Width of the Gaussian influence of each actuator
     Returns:
         The forcing at every grid point, shape (N,)
-    '''
+    """
+
     x_coords = jnp.linspace(0, L, N, endpoint=False)
 
     def single_actuator(pos, intensity):
-        '''
+        """
         Compute the forcing of one actuator
         Args:
             pos: Position of the actuator
             intensity: Control intensity of the actuator
         Returns:
             The forcing at every grid point, shape (N,)
-        '''
+        """
+
         # Compute the distance between each grid point and the actuator considering that the domain is periodic
         dist = jnp.abs(x_coords - pos)
         dist = jnp.minimum(dist, L - dist)
@@ -52,7 +55,7 @@ def forcing_fn(xi_fixed, u_intensities, N, L, sigma):
     return jnp.sum(forcings, axis=0) # Sum across actuators, shape (N,)
 
 def ks_spectral_step(u_hat, u_field, xi_fixed, u_control, k, L_linear, N, L, dt, sigma):
-    '''
+    """
     Advance the KS equation by one time step.
     The linear terms use the Crank-Nicolson scheme. The non linear term and forcing are explicit.
     KS equation, with state u and forcing f:
@@ -75,7 +78,8 @@ def ks_spectral_step(u_hat, u_field, xi_fixed, u_control, k, L_linear, N, L, dt,
         sigma: Width of the Gaussian influence of each actuator
     Returns:
         The next state as a tuple (Fourier coefficients, real space field)
-    '''
+    """
+
     u_sq = u_field**2
     u_sq_hat = jnp.fft.rfft(u_sq)
     nonlinear_term_hat = -0.5 * (1j * k) * u_sq_hat
@@ -93,7 +97,7 @@ def ks_spectral_step(u_hat, u_field, xi_fixed, u_control, k, L_linear, N, L, dt,
     return u_hat_next, u_next
 
 def generate_random_noise(key, N_grid, L, scale=0.01):
-    '''
+    """
     Generate random noise with zero mean
     Args:
         key: Jax random key
@@ -102,14 +106,15 @@ def generate_random_noise(key, N_grid, L, scale=0.01):
         scale: Standard deviation of the noise
     Returns:
         The noise field, shape (N_grid,)
-    '''
+    """
+
     u = jax.random.normal(key, shape = (N_grid,)) * scale
     u = u - jnp.mean(u)
     return u
 
 @partial(jax.jit, static_argnames=('N_grid', 'L', 'warmup_time', 'dt'))
 def evolve_to_attractor(key, N_grid, L, warmup_time=1000.0, dt=0.05):
-    '''
+    """
     Evolve random noise without control until it reaches the chaotic attractor.
     Args:
         key: Jax random key
@@ -119,7 +124,7 @@ def evolve_to_attractor(key, N_grid, L, warmup_time=1000.0, dt=0.05):
         dt: Time step
     Returns:
         A chaotic state, shape (N_grid,)
-    '''
+    """
 
     u_init = generate_random_noise(key, N_grid, L)
     u_hat = jnp.fft.rfft(u_init)
@@ -132,14 +137,14 @@ def evolve_to_attractor(key, N_grid, L, warmup_time=1000.0, dt=0.05):
     u_control_dummy = jnp.zeros(1)
 
     def warmup_step(carry, _):
-        '''
+        """
         Advance the uncontrolled system by 1 time step
         Args:
             carry: Current state as (Fourier coefficients, real space field)
             _: Unused input required by jax.lax.scan
         Returns:
             A tuple with the next state and None, because no history is saved during warmup
-        '''
+        """
 
         u_hat_curr, u_curr = carry
         u_hat_next, u_next = ks_spectral_step(
@@ -157,7 +162,7 @@ def evolve_to_attractor(key, N_grid, L, warmup_time=1000.0, dt=0.05):
     return u_final
 
 def get_batch_initial_conditions(key, batch_size, N_grid, L):
-    '''
+    """
     Generate a batch of independent chaotic states
     Args:
         key: Jax random key
@@ -166,27 +171,30 @@ def get_batch_initial_conditions(key, batch_size, N_grid, L):
         L: Length of domain
     Returns:
         The chaotic states, shape (batch_size, N_grid) 
-    '''
+    """
+
     keys = jax.random.split(key, batch_size)
     batch_u = jax.vmap(evolve_to_attractor, in_axes=(0, None, None))(keys, N_grid, L)
     return batch_u
 
 def to_coarse(u, N_c):
-    '''
+    """
     Move fields to a coarser grid by keeping only the lowest Fourier modes.
     Args:
         u: Fields on the fine grid, shape (..., N)
         N_c: Number of grid points on coarse grid
     Returns:
         The fields on the coarse grid, shape (..., N_c)
-    '''
+    """
+
     u_hat = jnp.fft.rfft(u, axis=-1)[..., :N_c // 2 + 1]
     return jnp.fft.irfft(u_hat, n=N_c, axis=-1) * (N_c / u.shape[-1])
 
 class KSDynamics:
-    '''
+    """
     Simulation of the KS equation in closed loop with a policy.
-    '''
+    """
+
     def __init__(self, policy_apply_fn):
         self.policy_apply_fn = policy_apply_fn
 
@@ -194,7 +202,7 @@ class KSDynamics:
             self, u_init, xi_fixed, u_target, params, t_steps,
             N_grid, L, dt, sigma
     ):
-        '''
+        """
         Simulate the controlled system for t_steps time steps
         Args:
             u_init: Initial state, shape (N_grid,)
@@ -210,7 +218,7 @@ class KSDynamics:
             A tuple with the states (t_steps, N_grid), and the positions, control
             intensities and velocities of the actuators, each of shape (t_steps, n_agents).
             Velocities are zero because the actuators are fixed.
-        '''
+        """
 
         dx = L / N_grid
         k = 2 * jnp.pi * jnp.fft.rfftfreq(N_grid, d=dx)
@@ -218,7 +226,7 @@ class KSDynamics:
         u_hat_init = jnp.fft.rfft(u_init)
 
         def step_fn(carry, _):
-            '''
+            """
             Apply the policy and advance the system by one time step.
             Args:
                 carry: Current state as (Fourier coefficients, real space fields)
@@ -226,7 +234,8 @@ class KSDynamics:
             Returns:
                 A tuple with the next state and the values saved at this step:
                 state, actuator positions, control intensities and velocities
-            '''
+            """
+            
             u_hat_curr, u_curr = carry
             u_control = self.policy_apply_fn(params, u_curr, u_target, xi_fixed)
             u_hat_next, u_next = ks_spectral_step(
