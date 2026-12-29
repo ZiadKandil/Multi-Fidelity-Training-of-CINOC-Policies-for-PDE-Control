@@ -1,0 +1,34 @@
+# Problem
+L_domain: 22.0        # Length of the domain
+n_agents: 8           # Number of actuators
+sigma: 1.0            # Width of the influence of each actuator
+dt: 0.05              # Time step
+N_fine: 8192          # Grid points, high fidelity
+N_coarse: 512         # Grid points, low fidelity
+
+# Policy network
+features: [64, 64]    # Layers of the branch network
+
+# Training
+pool_size: 128        # Number of initial states
+pool_seed: 42         # Random seed of the initial states
+T_steps: 200          # Time steps of each simulation
+epochs: 500           # Number of updates
+learning_rate: 0.001  # Learning rate
+seeds: [42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61]
+
+# Multi fidelity control variate
+N_l: 30               # Extra low fidelity simulations per update
+eta_ma: 0.95          # Coefficient of the moving averages
+
+# Evaluation
+eval_steps: 400       # Time steps of each simulation
+eval_states: 10       # Number of test initial states
+eval_seed: 123        # Random seed of the test initial states
+
+# Methods to compare
+experiments:
+  coarse_b64: {use_cv: false, batch: 64, coarse: true}
+  fine_b2:    {use_cv: false, batch: 2, coarse: false}
+  mfpg:       {use_cv: true, batch: 2, coarse: false}
+  fine_b64:   {use_cv: false, batch: 64, coarse: false}
