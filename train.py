@@ -4,30 +4,13 @@ Train the policies of one or more experiments and save their parameters
 
 import argparse
 import os
-import jax
 import numpy as np
 import yaml
-from src.envs.ks1d import KSDynamics, get_actuators, get_batch_initial_conditions, to_coarse
+from src.envs.ks1d import KSDynamics, get_actuators
 from src.model import DecentralizedControlNet
-from src.training import create_optimizer, train_mf
+from src.training import create_optimizer, create_pools, train_mf
 
 PARAMS_DIR = "results/params"
-
-def create_pools(cfg):
-    """
-    Create the initial states on both grids
-    Args:
-        cfg: Settings read from the yaml file
-    Returns:
-        The states on the fine grid, shape (pool_size, N_fine), and
-        the same states on the coarse grid, shape (pool_size, N_coarse)
-    """
-
-    key = jax.random.PRNGKey(cfg['pool_seed'])
-    key, pool_key = jax.random.split(key)
-    pool_fine = get_batch_initial_conditions(pool_key, cfg['pool_size'], cfg['N_fine'], cfg['L_domain'])
-    pool_coarse = to_coarse(pool_fine, cfg['N_coarse'])
-    return pool_fine, pool_coarse
 
 def main():
     """

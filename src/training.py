@@ -10,11 +10,28 @@ import jax.numpy as jnp
 import numpy as np
 import optax
 from jax.flatten_util import ravel_pytree
-from tqdm.auto import trange
+from tqdm.auto import tqdm, trange
+from src.envs.ks1d import get_batch_initial_conditions, to_coarse
 
 # Weights of the two parts of the loss
 TRACK_WEIGHT = 10.0
 EFFORT_WEIGHT = 0.001
+
+def create_pools(cfg):
+    """
+    Create the initial states on both grids
+    Args:
+        cfg: Settings read from the yaml file
+    Returns:
+        The states on the fine grid, shape (pool_size, N_fine), and
+        the same states on the coarse grid, shape (pool_size, N_coarse)
+    """
+
+    key = jax.random.PRNGKey(cfg['pool_seed'])
+    key, pool_key = jax.random.split(key)
+    pool_fine = get_batch_initial_conditions(pool_key, cfg['pool_size'], cfg['N_fine'], cfg['L_domain'])
+    pool_coarse = to_coarse(pool_fine, cfg['N_coarse'])
+    return pool_fine, pool_coarse
 
 def create_optimizer(learning_rate):
     """
@@ -254,7 +271,7 @@ def train_mf(cfg, model, dynamics, optimizer, xi_fixed, pool_fine, pool_coarse,
             if use_cv:
                 var_ratio = float(var_z) / var_h if var_h > 0 else np.nan
                 msg += f" | rho: {rho_ema:.3f} | c: {c:.3f} | var ratio: {var_ratio:.3f}"
-            print(msg)
+            tqdm.write(msg)
 
     jax.block_until_ready(params)  # Wait until training finishes to calculate training time
     train_time = time.time() - start_time
