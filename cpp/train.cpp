@@ -62,7 +62,7 @@ void train(const std::string& config_file, const std::string& experiment){
     for (const std::string& name : names){
 
         // settings of current experiment: use_cv, batch and coarse
-        py::dict settings = cfg["experiments"][name.c_str];
+        py::dict settings = cfg["experiments"][name.c_str()];
 
         std::ofstream times_file(PARAMS_DIR + "/" + name + "_times.txt");
         times_file << std::fixed << std::setprecision(2);                   // Decimal with 2 digits after the point
