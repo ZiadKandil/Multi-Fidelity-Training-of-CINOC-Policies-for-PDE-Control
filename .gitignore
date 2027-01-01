@@ -224,4 +224,4 @@ __marimo__/
 
 # Compiled C++ programs
 cpp/train
-cpp/evaluate
+cpp/evaluate*:Zone.Identifier
