@@ -91,25 +91,26 @@ def compute_metrics(energy_t, effort_t):
         'cost': TRACK_WEIGHT * energy + EFFORT_WEIGHT * effort,
     }
 
-def print_summary(metrics, train_times, reference='mfpg'):
+def print_summary(metrics, train_times, file, reference='mfpg'):
     """
-    Print a table and compare the reference method with the others
+    Print a table and compare the reference method with the others and save table in text file
     Args:
         metrics: Results of compute_metrics for each method
         train_times: Training times for each method, one for each seed
+        file: Path of the text file
         reference: Method to compare with all the others
     """
 
     names = list(metrics)
 
-    print(f"{'':16s}" + ''.join(f"{name:>14s}" for name in names))
+    lines = [f"{'':16s}" + ''.join(f"{name:>14s}" for name in names)]
 
     for key in ['energy', 'final_energy', 'effort', 'cost']:
-        print(f"{key:16s}" + ''.join(f"{metrics[name][key].mean():>14.3e}" for name in names))
+        lines.append(f"{key:16s}" + ''.join(f"{metrics[name][key].mean():>14.3e}" for name in names))
 
-    print(f"{'train time (s)':16s}" + ''.join(f"{np.mean(train_times[name]):>14.2f}" for name in names))
+    lines.append(f"{'train time (s)':16s}" + ''.join(f"{np.mean(train_times[name]):>14.2f}" for name in names))
 
-    print()
+    lines.append("")
 
     # Count in how many seeds the reference method is better
     for name in names:
@@ -119,4 +120,11 @@ def print_summary(metrics, train_times, reference='mfpg'):
         for key in ['final_energy', 'effort']:
             better = np.sum(metrics[reference][key] < metrics[name][key])
             counts.append(f"{key} {better}/{len(metrics[name][key])}")
-        print(f"{reference} better than {name} (same seed): " + ', '.join(counts))
+        lines.append(f"{reference} better than {name} (same seed): " + ', '.join(counts))
+
+    # Print the table and save the text in the file
+    text = "\n".join(lines)
+    print(text)
+    with open(file, "w") as f:
+        f.write(text + "\n")
+    print(f"\nTable saved in {file}")

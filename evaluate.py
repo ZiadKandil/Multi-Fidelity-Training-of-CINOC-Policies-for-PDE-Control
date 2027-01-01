@@ -15,6 +15,7 @@ from src.plots import plot_curves, plot_evolution, plot_initial_states, plot_per
 
 PARAMS_DIR = "results/params"
 FIGURES_DIR = "results/figures"
+SUMMARY_FILE = "resutls/summary.txt"
 
 def main():
     """
@@ -48,7 +49,7 @@ def main():
         train_times[name] = np.loadtxt(f"{PARAMS_DIR}/{name}_times.txt")
 
     print(f"\nMean over {len(seeds)} seeds and {len(u0_batch)} initial states, N={N}")
-    print_summary(metrics, train_times)
+    print_summary(metrics, train_times, SUMMARY_FILE)
 
     # Simulate one initial state without control and with mfpg policy to show uncontrolled vs controlled evolution
     zero_control_policy = lambda params, u, u_target, xi: jnp.zeros_like(xi)   # Dummy policy for zero control

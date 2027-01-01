@@ -11,6 +11,7 @@ namespace py = pybind11;
 
 const std::string PARAMS_DIR = "results/params";
 const std::string FIGURES_DIR = "results/figures";
+const std::string SUMMARY_FILE = "results/summary.txt";
 
 /**
  * @brief Read the settings from the YAML file
@@ -75,7 +76,7 @@ void evaluate(const std::string& config_file){
 
     std::cout << "\nMean over " << py::len(seeds) << " seeds and " << py::len(u0_batch)
                 << " initial states, N=" << std::string(py::str(N)) << std::endl;
-    evaluation.attr("print_summary")(metrics, train_times);
+    evaluation.attr("print_summary")(metrics, train_times, SUMMARY_FILE);
 
     // Simulate one initial state without control and with mfpg policy to show uncontrolled vs controlled evolution
     // py::cpp_function makes cpp function that python can use
