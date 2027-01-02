@@ -15,7 +15,7 @@ from src.plots import plot_curves, plot_evolution, plot_initial_states, plot_per
 
 PARAMS_DIR = "results/params"
 FIGURES_DIR = "results/figures"
-SUMMARY_FILE = "resutls/summary.txt"
+SUMMARY_FILE = "results/summary.txt"
 
 def main():
     """

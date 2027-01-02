@@ -26,7 +26,7 @@ py::dict load_config(const std::string& config_file){
 }
 
 /**
- * @brief Evaluate all experiments, print the final table and save the figures
+ * @brief Evaluate one or all experiments, print the final table and save the figures
  * @param config_file Path of the YAML file
  * @param experiment Name of one experiment, all of them if not given
  */
@@ -62,8 +62,8 @@ void evaluate(const std::string& config_file, const std::string& experiment){
     py::dict energy_t, effort_t, metrics, train_times;
 
     // If user didn't specify an experiment, take all experiments in the file
-    std::vector<std::string> names = {experiments};
-    if (names.empty()){
+    std::vector<std::string> names = {experiment};
+    if (experiment.empty()){
         names = py::list(cfg["experiments"]).cast<std::vector<std::string>>();
     }
 
@@ -77,10 +77,10 @@ void evaluate(const std::string& config_file, const std::string& experiment){
         }
 
         py::tuple result = evaluation.attr("evaluate_policies")(params_files, dynamics, u0_batch, xi_fixed, cfg);
-        energy_t[name.c_string()] = result[0];
-        effort_t[name.c_string()] = result[1];
-        metrics[name.c_string()] = evaluation.attr("compute_metrics")(result[0], result[1]);
-        train_times[name.c_string()] = np.attr("loadtxt")(PARAMS_DIR + "/" + name + "_times.txt");
+        energy_t[name.c_str()] = result[0];
+        effort_t[name.c_str()] = result[1];
+        metrics[name.c_str()] = evaluation.attr("compute_metrics")(result[0], result[1]);
+        train_times[name.c_str()] = np.attr("loadtxt")(PARAMS_DIR + "/" + name + "_times.txt");
     }
 
     std::cout << "\nMean over " << py::len(seeds) << " seeds and " << py::len(u0_batch)
@@ -122,7 +122,7 @@ void evaluate(const std::string& config_file, const std::string& experiment){
 int main(int argc, char* argv[]){
 
     const std::string config_file = argc > 1 ? argv[1] : "configs/ks1d.yaml";  // YAML file or the default if not given
-    const std::string experiments = argc > 2 ? argv[2] : "";                   // Experiment or empty string if not given
+    const std::string experiment = argc > 2 ? argv[2] : "";                   // Experiment or empty string if not given
     py::scoped_interpreter python;                                             // Start python
 
     try {
