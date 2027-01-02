@@ -112,9 +112,9 @@ def print_summary(metrics, train_times, file, reference='mfpg'):
 
     lines.append("")
 
-    # Count in how many seeds the reference method is better
+    # Count in how many seeds the reference method is better, if it was evaluated
     for name in names:
-        if name == reference:
+        if name == reference or reference not in metrics:
             continue
         counts = []
         for key in ['final_energy', 'effort']:

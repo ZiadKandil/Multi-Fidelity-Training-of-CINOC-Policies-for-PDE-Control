@@ -158,12 +158,11 @@ The full experiment trains 80 policies (4 methods, 20 seeds), which took about 3
 
 | Task | Python | C++ |
 |---|---|---|
-| Full experiment | `python evaluate.py` | `./cpp/evaluate` |
+| All methods | `python evaluate.py` | `./cpp/evaluate` |
+| One method | `python evaluate.py --experiment mfpg` | `./cpp/evaluate configs/ks1d.yaml mfpg` |
 | Short test | `python evaluate.py --config configs/test.yaml` | `./cpp/evaluate configs/test.yaml` |
 
-The trained parameters are included in `results/params`, so the evaluation can be run without training. The evaluation requires the parameters of all the methods in the configuration file.
-
-The short test writes to the same `results` folder as the full experiment. The original files can be restored with `git checkout results`.
+The trained parameters are included in `results/params`, so the evaluation can be run without training. Only the parameters of the evaluated methods are required. Each evaluation replaces the summary table and the figures of the previous one.
 
 ### Output files
 
@@ -272,6 +271,6 @@ All random seeds are fixed in the configuration files. Small numerical differenc
 
 The solver, the policy network and the single-fidelity training are adapted from CINOC [1]. The control variate follows MFPG [2].
 
-[1] P. Zanotta, D. Roy Sarkar, H. Zheng, S. Goswami, J. Drgoňa. *CINOC: Cardinality-Invariant Neural Operator Policies for Scalable PDE Control.* ICML, 2026. [Paper](https://arxiv.org/abs/2605.25867) | [Code](https://github.com/SOLARIS-JHU/CINOC)
+[1] P. Zanotta, D. Roy Sarkar, H. Zheng, S. Goswami, J. Drgoňa. *CINOC: Cardinality-Invariant Neural Operator Policies for Scalable PDE Control.* ICML, 2026. [Paper](https://arxiv.org/abs/2605.25867)
 
-[2] X. Liu, C. Neary, K. Gupta, W. A. Suttle, C. Ellis, U. Topcu, D. Fridovich-Keil. *A Multi-Fidelity Control Variate Approach for Policy Gradient Estimation.* TMLR, 2026. [Paper](https://arxiv.org/abs/2503.05696) | [Project page](https://xinjie-liu.github.io/mfpg-rl/)
+[2] X. Liu, C. Neary, K. Gupta, W. A. Suttle, C. Ellis, U. Topcu, D. Fridovich-Keil. *A Multi-Fidelity Control Variate Approach for Policy Gradient Estimation.* TMLR, 2026. [Paper](https://arxiv.org/abs/2503.05696)
