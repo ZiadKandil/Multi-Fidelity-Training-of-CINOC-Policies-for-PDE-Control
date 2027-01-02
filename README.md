@@ -13,7 +13,6 @@ The approach combines the neural operator control framework CINOC [1] with the m
 - [Usage](#usage)
 - [Configuration](#configuration)
 - [Results](#results)
-- [Extension to other equations](#extension-to-other-equations)
 - [References](#references)
 
 ## Problem
